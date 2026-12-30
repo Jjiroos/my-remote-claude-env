@@ -73,6 +73,8 @@ RUN curl -fsSL https://claude.ai/install.sh | bash
 WORKDIR /workspace
 ENV RC_NAME=piserv-dev \
     RESTART_DELAY=10 \
+    RC_PERMISSION_MODE=auto \
+    CLAUDE_PROFILE=autonome \
     CLAUDE_CONFIG_REPO=https://github.com/Jjiroos/my-claude-config.git \
     CLAUDE_CONFIG_CHECKOUT=/home/dev/my-claude-config \
     FORGEJO_USER=claude-bot \

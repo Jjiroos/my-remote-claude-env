@@ -11,7 +11,7 @@ cd /workspace || exit 1
 
 while true; do
   printf '%s démarrage\n' "$(date -Is)" >>"$log"
-  claude remote-control --name "$RC_NAME" --permission-mode bypassPermissions
+  claude remote-control --name "$RC_NAME" --permission-mode "$RC_PERMISSION_MODE"
   code=$?
   printf '%s sortie (code %d), relance dans %ss\n' "$(date -Is)" "$code" "$RESTART_DELAY" >>"$log"
   sleep "$RESTART_DELAY"

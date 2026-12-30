@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # smoke-test.sh — vérifie my-claude-env de bout en bout, depuis l'hôte.
-# Usage : scripts/smoke-test.sh [toolchains|docker|escape|ports|guards|plugins|fresh_home|supervisor|ctrl_c|dind_restart|forges]...
+# Usage : scripts/smoke-test.sh [toolchains|docker|escape|ports|guards|plugins|profile|fresh_home|supervisor|ctrl_c|dind_restart|forges]...
 # Sans argument, lance toutes les sections. S'arrête au premier échec.
 # shellcheck disable=SC2016  # commandes exécutées dans le conteneur : $ volontairement non développé ici
 set -euo pipefail
@@ -91,6 +91,15 @@ check_plugins() {
     grep -q "$plugin" <<<"$plugins" || fail "plugin $plugin absent : install.sh de my-claude-config incomplet"
   done
   ok "plugins de my-claude-config"
+}
+
+check_profile() {
+  in_claude 'jq -e ".permissions | (has(\"ask\") | not) and .denyInsteadOfPrompting" ~/.claude/settings.json' >/dev/null \
+    || fail "profil autonome absent de ~/.claude/settings.json : voir ~/install-config.log"
+  # denyInsteadOfPrompting est ignoré par une version plus ancienne.
+  in_claude 'printf "2.1.319\n%s\n" "$(claude --version | cut -d" " -f1)" | sort -VC' \
+    || fail "Claude Code antérieur à 2.1.319"
+  ok "profil autonome"
 }
 
 check_ctrl_c() {
@@ -190,7 +199,7 @@ check_forges() {
 }
 
 sections=("$@")
-((${#sections[@]})) || sections=(toolchains docker escape ports guards plugins fresh_home supervisor ctrl_c dind_restart forges)
+((${#sections[@]})) || sections=(toolchains docker escape ports guards plugins profile fresh_home supervisor ctrl_c dind_restart forges)
 for section in "${sections[@]}"; do
   "check_$section"
 done
